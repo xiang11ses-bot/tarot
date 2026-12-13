@@ -99,10 +99,15 @@ input[type=text]:focus,textarea:focus{border-color:var(--lav)}
 .cut .mini:nth-child(1){transform:translate(-58px,4px) rotate(-5deg)}
 .cut .mini:nth-child(2){transform:translate(58px,4px) rotate(5deg)}
 .cut .mini:nth-child(3){transform:translate(0,-6px)}
-.fan{display:none;overflow-x:auto;overflow-y:hidden;padding:26px 10px 18px;margin:6px -6px 0;
+.fan{display:none;position:relative;overflow-x:auto;overflow-y:hidden;padding:26px 10px 18px;margin:6px -6px 0;
  -webkit-overflow-scrolling:touch;scrollbar-width:none}
 .fan::-webkit-scrollbar{display:none}
 .fan.on{display:block}
+.fan.cutting{pointer-events:none}
+.fan.cutting .fcard{animation:fanCutLeft .55s ease-in-out}
+.fan.cutting .fcard.cut-right{animation-name:fanCutRight}
+@keyframes fanCutLeft{0%{transform:translate(0,0) rotate(0)}38%{transform:translate(-30px,-18px) rotate(-6deg)}72%{transform:translate(14px,-8px) rotate(2deg)}100%{transform:translate(0,0) rotate(0)}}
+@keyframes fanCutRight{0%{transform:translate(0,0) rotate(0)}38%{transform:translate(30px,-18px) rotate(6deg)}72%{transform:translate(-14px,-8px) rotate(-2deg)}100%{transform:translate(0,0) rotate(0)}}
 .fan-inner{display:flex;width:max-content;padding:0 14px}
 .fcard{width:52px;height:86px;margin-left:-26px;flex:none;cursor:pointer;position:relative;
  transition:transform .25s,opacity .3s;transform-origin:50% 130%}
@@ -233,8 +238,8 @@ nav button.on{color:var(--lav2);font-weight:600}
     <div class="row" id="deckBtns">
      <button class="btn" id="shuffleBtn">开始洗牌</button>
     </div>
-    <div class="status" id="freeStatus"></div>
    </div>
+   <div class="status" id="freeStatus"></div>
    <div class="fan" id="fan"><div class="fan-inner" id="fanInner"></div></div>
    <div class="row" id="quickRow" style="display:none">
     <button class="btn ghost small" id="reshuffleBtn">洗牌</button>
@@ -570,7 +575,7 @@ function showDaily(idx,rev,already){
 }
 
 /* ---------- 自由抽牌 ---------- */
-var deck=[],drawnList=[],phase="idle"; /* idle|shuffling|ready|cutting|fan */
+var deck=[],drawnList=[],phase="idle",fanCutting=false; /* idle|shuffling|ready|cutting|fan */
 var MAX_DRAW=10;
 function setStatus(s){$("freeStatus").textContent=s||"";}
 function shuffleDeck(){
@@ -616,9 +621,9 @@ function showReady(){
  $("cutBtn").addEventListener("click",doCut);
  $("spreadBtn").addEventListener("click",function(){if(phase==="ready")spreadFan();});
 }
-function spreadFan(){
+function spreadFan(statusText){
  $("deckStage").style.display="none";
- buildFan();phase="fan";
+ buildFan(statusText);phase="fan";
  $("quickRow").style.display="flex";
  $("saveArea").style.display="block";
  syncFanBtns();
@@ -633,18 +638,33 @@ $("deckStack").addEventListener("click",function(){
 });
 /* 摊开后也能洗：收回已抽的牌，洗完重新摊开；问题保留 */
 $("reshuffleBtn").addEventListener("click",function(){
- if(phase!=="fan")return;
+ if(phase!=="fan"||fanCutting)return;
  clearDrawn();
  playShuffle(spreadFan);
 });
-/* 摊开后、还没抽牌时可以切牌，切完重新摊开 */
+/* 摊开后、还没抽牌时可以切牌：先让扇形左右分开，再以切好的牌序重新摊开 */
 $("fanCutBtn").addEventListener("click",function(){
- if(phase!=="fan")return;
+ if(phase!=="fan"||fanCutting)return;
  if(drawnList.length){toast("已经抽牌啦，想切牌先重新洗牌");return;}
+ fanCutting=true;
+ var btn=$("fanCutBtn"),fan=$("fan");
+ btn.disabled=true;
  var at=13+Math.floor(Math.random()*52);
- deck=deck.slice(at).concat(deck.slice(0,at));
- buildFan();
- setStatus("切好了，凭感觉点你想抽的牌（最多 "+MAX_DRAW+" 张）");
+ var viewCenter=fan.scrollLeft+fan.clientWidth/2;
+ [].slice.call(fan.querySelectorAll(".fcard")).forEach(function(f,pos){
+  f.classList.add(pos<at?"cut-left":"cut-right");
+  var cardCenter=f.offsetLeft+f.offsetWidth/2;
+  f.style.animationDelay=Math.min(140,Math.round(Math.abs(cardCenter-viewCenter)/8))+"ms";
+ });
+ fan.classList.add("cutting");
+ setStatus("正在切牌……");
+ setTimeout(function(){
+  deck=deck.slice(at).concat(deck.slice(0,at));
+  buildFan("切好了，凭感觉点你想抽的牌…");
+  fan.classList.remove("cutting");
+  fanCutting=false;
+  btn.disabled=false;
+ },700);
 });
 function doCut(){
  if(phase!=="ready")return;
@@ -656,10 +676,10 @@ function doCut(){
  setStatus("切好了，正在把牌摊开……");
  setTimeout(function(){
   stack.classList.remove("cut");
-  spreadFan();
+  spreadFan("切好了，凭感觉点你想抽的牌…");
  },650);
 }
-function buildFan(){
+function buildFan(statusText){
  var inner=$("fanInner");inner.innerHTML="";
  deck.forEach(function(d,pos){
   var f=document.createElement("div");f.className="fcard";f.dataset.pos=pos;
@@ -670,10 +690,10 @@ function buildFan(){
   inner.appendChild(f);
  });
  $("fan").classList.add("on");
- setStatus("牌已经摊开了，凭感觉点你想抽的牌（最多 "+MAX_DRAW+" 张）");
+ setStatus(statusText||"牌已经摊开了，凭感觉点你想抽的牌（最多 "+MAX_DRAW+" 张）");
 }
 function drawFromFan(f){
- if(f.classList.contains("gone"))return;
+ if(fanCutting||f.classList.contains("gone"))return;
  if(drawnList.length>=MAX_DRAW){toast("最多抽 "+MAX_DRAW+" 张哦");return;}
  var pos=+f.dataset.pos;
  f.classList.add("gone");
@@ -747,7 +767,7 @@ $("saveBtn").addEventListener("click",function(){
  toast("保存好啦，去「抽牌记录」里看");
  resetFree();
 });
-$("resetBtn").addEventListener("click",resetFree);
+$("resetBtn").addEventListener("click",function(){if(!fanCutting)resetFree();});
 function resetFree(){
  deck=[];drawnList=[];phase="idle";meanPanelItem=null;
  $("drawn").innerHTML="";$("fanInner").innerHTML="";
