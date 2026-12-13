@@ -237,6 +237,8 @@ nav button.on{color:var(--lav2);font-weight:600}
    </div>
    <div class="fan" id="fan"><div class="fan-inner" id="fanInner"></div></div>
    <div class="row" id="quickRow" style="display:none">
+    <button class="btn ghost small" id="reshuffleBtn">洗牌</button>
+    <button class="btn ghost small" id="fanCutBtn">切牌</button>
     <button class="btn ghost small" data-q="1">抽 1 张</button>
     <button class="btn ghost small" data-q="3">抽 3 张</button>
     <button class="btn ghost small" data-q="5">抽 5 张</button>
@@ -568,39 +570,93 @@ function showDaily(idx,rev,already){
 }
 
 /* ---------- 自由抽牌 ---------- */
-var deck=[],drawnList=[],phase="idle"; /* idle|shuffling|cut|fan */
+var deck=[],drawnList=[],phase="idle"; /* idle|shuffling|ready|cutting|fan */
 var MAX_DRAW=10;
 function setStatus(s){$("freeStatus").textContent=s||"";}
-$("shuffleBtn").addEventListener("click",function(){
- if(phase!=="idle")return;
- phase="shuffling";
- var stack=$("deckStack");stack.classList.add("shuffling");
- $("shuffleBtn").disabled=true;
- setStatus("正在洗牌……心里默念你的问题");
- /* 洗牌时就定好每张牌的正逆位，像真牌一样 */
+function shuffleDeck(){
+ /* 洗牌时就定好每张牌的正逆位，像真牌一样；每次洗都重新随机顺序和正逆位 */
  deck=CARDS.map(function(_,i){return {idx:i,rev:Math.random()<0.5};});
  for(var i=deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=deck[i];deck[i]=deck[j];deck[j]=t;}
+}
+function clearDrawn(){
+ drawnList=[];meanPanelItem=null;
+ $("drawn").innerHTML="";
+ var panel=$("meanPanel");panel.classList.remove("on");panel.innerHTML="";
+ syncFanBtns();
+}
+function syncFanBtns(){
+ var rb=$("reshuffleBtn"),cb=$("fanCutBtn");
+ if(rb)rb.textContent=drawnList.length?"重新洗牌":"洗牌";
+ if(cb)cb.style.display=drawnList.length?"none":"";
+}
+/* 洗一次牌：播动画、重排牌序与正逆位，洗完调用 done。想洗几次就洗几次。 */
+function playShuffle(done){
+ phase="shuffling";
+ $("deckStage").style.display="flex";
+ $("fan").classList.remove("on");
+ $("quickRow").style.display="none";$("saveArea").style.display="none";
+ $("deckBtns").innerHTML="";
+ var stack=$("deckStack");stack.classList.add("shuffling");
+ setStatus("正在洗牌……心里默念你的问题");
+ shuffleDeck();
  setTimeout(function(){
-  stack.classList.remove("shuffling");phase="cut";
-  $("deckBtns").innerHTML='<button class="btn" id="cutBtn">切牌</button>';
-  setStatus("洗好了。轻点「切牌」，或者直接点牌堆切牌");
-  $("cutBtn").addEventListener("click",doCut);
- },1500);
+  stack.classList.remove("shuffling");
+  if(done)done();
+ },1350);
+}
+/* 洗好停在牌堆：可以再洗、切牌，或直接摊开 */
+function showReady(){
+ phase="ready";
+ $("deckBtns").innerHTML=
+  '<button class="btn ghost" id="againBtn">再洗一次</button>'+
+  '<button class="btn" id="cutBtn">切牌</button>'+
+  '<button class="btn ghost" id="spreadBtn">摊开抽牌</button>';
+ setStatus("洗好了。想再洗就点牌堆或「再洗一次」，洗到手感对了再切牌或摊开");
+ $("againBtn").addEventListener("click",function(){if(phase==="ready")playShuffle(showReady);});
+ $("cutBtn").addEventListener("click",doCut);
+ $("spreadBtn").addEventListener("click",function(){if(phase==="ready")spreadFan();});
+}
+function spreadFan(){
+ $("deckStage").style.display="none";
+ buildFan();phase="fan";
+ $("quickRow").style.display="flex";
+ $("saveArea").style.display="block";
+ syncFanBtns();
+}
+$("shuffleBtn").addEventListener("click",function(){
+ if(phase!=="idle")return;
+ playShuffle(showReady);
 });
-$("deckStack").addEventListener("click",function(){if(phase==="cut")doCut();});
+/* 点牌堆 = 再洗一次（还没洗过时点牌堆就是第一次洗牌） */
+$("deckStack").addEventListener("click",function(){
+ if(phase==="idle"||phase==="ready")playShuffle(showReady);
+});
+/* 摊开后也能洗：收回已抽的牌，洗完重新摊开；问题保留 */
+$("reshuffleBtn").addEventListener("click",function(){
+ if(phase!=="fan")return;
+ clearDrawn();
+ playShuffle(spreadFan);
+});
+/* 摊开后、还没抽牌时可以切牌，切完重新摊开 */
+$("fanCutBtn").addEventListener("click",function(){
+ if(phase!=="fan")return;
+ if(drawnList.length){toast("已经抽牌啦，想切牌先重新洗牌");return;}
+ var at=13+Math.floor(Math.random()*52);
+ deck=deck.slice(at).concat(deck.slice(0,at));
+ buildFan();
+ setStatus("切好了，凭感觉点你想抽的牌（最多 "+MAX_DRAW+" 张）");
+});
 function doCut(){
- if(phase!=="cut")return;
+ if(phase!=="ready")return;
  phase="cutting";
  var at=13+Math.floor(Math.random()*52);
  deck=deck.slice(at).concat(deck.slice(0,at));
  var stack=$("deckStack");stack.classList.add("cut");
+ $("deckBtns").innerHTML="";
  setStatus("切好了，正在把牌摊开……");
  setTimeout(function(){
   stack.classList.remove("cut");
-  $("deckStage").style.display="none";
-  buildFan();phase="fan";
-  $("quickRow").style.display="flex";
-  $("saveArea").style.display="block";
+  spreadFan();
  },650);
 }
 function buildFan(){
@@ -640,6 +696,7 @@ function addDrawn(d){
  link.addEventListener("click",function(){toggleMeanPanel(item);});
  made.card.addEventListener("click",function(){flipItem(item);});
  $("drawn").appendChild(slot);
+ syncFanBtns();
  setStatus("已抽 "+drawnList.length+" 张"+(drawnList.length>=MAX_DRAW?"，已经抽满啦":"，还可以继续抽，或者翻开看看"));
 }
 function flipItem(item){
@@ -700,6 +757,7 @@ function resetFree(){
  $("deckStage").style.display="flex";
  $("qInput").value="";$("noteInput").value="";
  $("deckBtns").innerHTML='<button class="btn" id="shuffleBtn">开始洗牌</button>';
+ syncFanBtns();
  setStatus("");
  bindShuffle();
 }
@@ -707,18 +765,7 @@ function bindShuffle(){
  var btn=$("shuffleBtn");if(!btn)return;
  btn.onclick=function(){
   if(phase!=="idle")return;
-  phase="shuffling";
-  var stack=$("deckStack");stack.classList.add("shuffling");
-  btn.disabled=true;
-  setStatus("正在洗牌……心里默念你的问题");
-  deck=CARDS.map(function(_,i){return {idx:i,rev:Math.random()<0.5};});
-  for(var i=deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=deck[i];deck[i]=deck[j];deck[j]=t;}
-  setTimeout(function(){
-   stack.classList.remove("shuffling");phase="cut";
-   $("deckBtns").innerHTML='<button class="btn" id="cutBtn">切牌</button>';
-   setStatus("洗好了。轻点「切牌」，或者直接点牌堆切牌");
-   $("cutBtn").addEventListener("click",doCut);
-  },1500);
+  playShuffle(showReady);
  };
 }
 
