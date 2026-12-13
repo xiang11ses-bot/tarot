@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ece7f4">
+<title>月下塔罗</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+ --ink:#4a4458;--muted:#8d87a0;--line:#e6e0f0;--card:#ffffff;
+ --lav:#b9a8d9;--lav2:#8f7cc0;--mist:#ece7f4;--cream:#faf7f0;
+ --shadow:0 6px 24px rgba(120,105,160,.12);
+}
+html,body{margin:0;padding:0}
+body{
+ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+ color:var(--ink);min-height:100vh;
+ background:linear-gradient(180deg,#f3eff9 0%,#faf7f0 55%,#f6f1e8 100%);
+}
+.wrap{max-width:640px;margin:0 auto;padding:28px 18px 110px}
+header{text-align:center;padding:14px 0 6px}
+.moon{font-size:30px;color:var(--lav2);line-height:1}
+h1{font-size:26px;font-weight:600;letter-spacing:.35em;margin:10px 0 6px;text-indent:.35em}
+.sub{color:var(--muted);font-size:13px;letter-spacing:.18em}
+.panel{display:none;animation:fade .35s ease}
+.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.box h2{font-size:16px;margin:0 0 4px;font-weight:600;letter-spacing:.08em}
+.hint{color:var(--muted);font-size:13px;line-height:1.7;margin:4px 0 0}
+.btn{appearance:none;border:none;cursor:pointer;font:inherit;font-size:14px;letter-spacing:.06em;
+ padding:11px 22px;border-radius:999px;background:var(--lav2);color:#fff;box-shadow:0 4px 14px rgba(143,124,192,.35);
+ transition:transform .15s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:#fff;color:var(--lav2);border:1px solid var(--lav);box-shadow:none}
+.btn.small{padding:8px 16px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+input[type=text],textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);
+ border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fdfcfa;outline:none;resize:vertical}
+input[type=text]:focus,textarea:focus{border-color:var(--lav)}
+/* ---------- cards ---------- */
+.tcard{width:132px;height:216px;perspective:900px;flex:none}
+.tcard .inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.3,1)}
+.tcard.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.back{background:
+ radial-gradient(circle at 78% 16%,rgba(255,255,255,.9) 0 1.5px,transparent 2.5px),
+ radial-gradient(circle at 18% 30%,rgba(255,255,255,.8) 0 1.2px,transparent 2.2px),
+ radial-gradient(circle at 64% 62%,rgba(255,255,255,.7) 0 1.2px,transparent 2.2px),
+ radial-gradient(circle at 30% 82%,rgba(255,255,255,.8) 0 1.4px,transparent 2.4px),
+ radial-gradient(circle at 86% 84%,rgba(255,255,255,.6) 0 1px,transparent 2px),
+ linear-gradient(160deg,#a793cc 0%,#8f7cc0 48%,#6f5da3 100%);
+ border:1px solid rgba(255,255,255,.55);box-shadow:0 8px 20px rgba(111,93,163,.30);
+ display:flex;align-items:center;justify-content:center}
+.back::after{content:"";position:absolute;inset:7px;border:1px solid rgba(255,255,255,.45);border-radius:9px}
+.back .bmoon{font-size:44px;color:#fdfaff;text-shadow:0 0 18px rgba(255,255,255,.75)}
+.front{transform:rotateY(180deg);border:1px solid var(--line);background:#fff;
+ box-shadow:0 8px 20px rgba(120,105,160,.16);display:flex;flex-direction:column;align-items:center;padding:12px 8px 10px}
+.front::after{content:"";position:absolute;inset:6px;border:1px solid rgba(143,124,192,.28);border-radius:9px;pointer-events:none}
+.front .num{font-size:12px;letter-spacing:.22em;color:var(--muted);min-height:15px}
+.front .sym{font-size:52px;line-height:1.25;margin:auto 0}
+.front .zh{font-size:16px;font-weight:600;letter-spacing:.14em}
+.front .en{font-size:10px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-top:3px;text-align:center}
+.suit-M .front{background:linear-gradient(170deg,#f2ecfb,#e3d8f5)}
+.suit-M .sym{color:#8f7cc0}
+.suit-W .front{background:linear-gradient(170deg,#fdf3ec,#f7e3d3)}
+.suit-W .sym{color:#cf9a72}
+.suit-C .front{background:linear-gradient(170deg,#eef4fb,#dbe9f6)}
+.suit-C .sym{color:#7fa3c9}
+.suit-S .front{background:linear-gradient(170deg,#f1f2f6,#e0e3ec)}
+.suit-S .sym{color:#8b93a8}
+.suit-P .front{background:linear-gradient(170deg,#f2f6ec,#e2edd6)}
+.suit-P .sym{color:#93ad7c}
+.revwrap{transition:transform .5s}
+.revwrap.isrev{transform:rotate(180deg)}
+/* daily */
+.daily-stage{display:flex;flex-direction:column;align-items:center;padding:10px 0 2px}
+.daily-stage .tcard{width:150px;height:246px;cursor:pointer}
+.name-line{text-align:center;margin-top:16px;font-size:17px;font-weight:600;letter-spacing:.1em}
+.name-line .ori{font-size:13px;color:var(--lav2);font-weight:500;margin-left:8px}
+.kw{text-align:center;margin-top:10px}
+.kw span{display:inline-block;background:var(--mist);color:#6f5da3;border-radius:999px;padding:4px 12px;font-size:13px;margin:3px}
+.meaning{font-size:15px;line-height:1.9;margin:14px 4px 0;text-align:justify}
+.remind{margin-top:14px;background:var(--cream);border:1px solid #efe6d4;border-radius:14px;padding:12px 16px;
+ font-size:14px;line-height:1.8;color:#7a6a4f;text-align:center}
+/* free draw */
+.deck-stage{display:flex;flex-direction:column;align-items:center;padding:16px 0 4px;min-height:120px}
+.deckstack{position:relative;width:104px;height:170px}
+.deckstack .mini{position:absolute;inset:0;border-radius:12px;transition:transform .55s cubic-bezier(.3,.7,.3,1)}
+.mini.back{cursor:pointer}
+.shuffling .mini:nth-child(1){animation:sh1 .45s ease-in-out 3}
+.shuffling .mini:nth-child(2){animation:sh2 .45s ease-in-out 3}
+.shuffling .mini:nth-child(3){animation:sh3 .45s ease-in-out 3}
+@keyframes sh1{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(-46px,-8px) rotate(-9deg)}}
+@keyframes sh2{0%,100%{transform:translate(3px,-3px) rotate(1deg)}50%{transform:translate(46px,-4px) rotate(9deg)}}
+@keyframes sh3{0%,100%{transform:translate(6px,-6px) rotate(2deg)}50%{transform:translate(0,-20px) rotate(0)}}
+.cut .mini:nth-child(1){transform:translate(-58px,4px) rotate(-5deg)}
+.cut .mini:nth-child(2){transform:translate(58px,4px) rotate(5deg)}
+.cut .mini:nth-child(3){transform:translate(0,-6px)}
+.fan{display:none;overflow-x:auto;overflow-y:hidden;padding:26px 10px 18px;margin:6px -6px 0;
+ -webkit-overflow-scrolling:touch;scrollbar-width:none}
+.fan::-webkit-scrollbar{display:none}
+.fan.on{display:block}
+.fan-inner{display:flex;width:max-content;padding:0 14px}
+.fcard{width:52px;height:86px;margin-left:-26px;flex:none;cursor:pointer;position:relative;
+ transition:transform .25s,opacity .3s;transform-origin:50% 130%}
+.fcard:first-child{margin-left:0}
+.fcard .back{position:absolute;inset:0;border-radius:8px}
+.fcard .back .bmoon{font-size:17px}
+.fcard:active{transform:translateY(-14px)!important}
+.fcard.gone{opacity:0;pointer-events:none;transform:translateY(-30px)!important}
+.drawn{display:flex;flex-wrap:wrap;gap:18px 14px;justify-content:center;margin-top:8px}
+.slot{display:flex;flex-direction:column;align-items:center;width:142px}
+.slot .tcard{cursor:pointer}
+.slot .cap{margin-top:10px;font-size:14px;font-weight:600;letter-spacing:.08em;text-align:center;min-height:20px}
+.slot .cap .ori{color:var(--lav2);font-size:12px;font-weight:500;margin-left:6px}
+.mean-link{margin-top:5px;font-size:13px;color:var(--lav2);cursor:pointer;letter-spacing:.1em;
+ border-bottom:1px dashed var(--lav);padding-bottom:1px;display:none}
+.slot.open .mean-link{display:inline-block}
+.mean-box{display:none;width:100%;margin-top:10px;background:#fbf9fd;border:1px solid var(--line);
+ border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.85}
+.mean-box.on{display:block}
+.mean-box b{color:#6f5da3;font-weight:600}
+.mean-box p{margin:6px 0 0}
+.status{text-align:center;color:var(--muted);font-size:13px;letter-spacing:.06em;margin-top:12px;min-height:19px}
+/* encyclopedia */
+.filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0 6px}
+.chip{border:1px solid var(--lav);color:var(--lav2);background:#fff;border-radius:999px;
+ padding:6px 15px;font-size:13px;cursor:pointer;font:inherit}
+.chip.on{background:var(--lav2);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px;margin-top:14px}
+.gcard{cursor:pointer;text-align:center}
+.gcard .front{position:relative;transform:none;height:148px;padding:10px 4px 8px}
+.gcard .front .sym{font-size:36px}
+.gcard .front .zh{font-size:13px}
+.gcard .front .en{font-size:8px}
+.gcard:active{transform:scale(.97)}
+/* records */
+.rec{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;background:#fdfcfa;cursor:pointer}
+.rec .d{font-size:12px;color:var(--muted);letter-spacing:.06em}
+.rec .q{font-size:15px;font-weight:600;margin:5px 0 4px}
+.rec .cs{font-size:13px;color:var(--muted);line-height:1.7}
+.empty{text-align:center;color:var(--muted);font-size:14px;padding:34px 0;line-height:2}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(74,68,88,.42);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:88vh;overflow-y:auto;border-radius:24px 24px 0 0;
+ padding:24px 22px calc(26px + env(safe-area-inset-bottom));animation:up .3s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet .close{float:right;border:none;background:var(--mist);width:32px;height:32px;border-radius:50%;
+ font-size:15px;color:var(--muted);cursor:pointer}
+.sheet h3{margin:2px 0 4px;font-size:19px;letter-spacing:.1em}
+.sheet .en-sub{color:var(--muted);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.sheet .stage{display:flex;justify-content:center;margin:18px 0 4px}
+.detail-cards{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:16px 0}
+.detail-cards .slot{width:118px}
+.detail-cards .tcard{width:110px;height:180px;cursor:default}
+.note-view{background:var(--cream);border:1px solid #efe6d4;border-radius:14px;padding:14px 16px;
+ font-size:14px;line-height:1.9;white-space:pre-wrap;margin-top:12px}
+.danger{background:#fff;color:#c26a6a;border:1px solid #eec9c9;box-shadow:none}
+/* bottom nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.88);
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);
+ padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:640px;margin:0 auto;display:flex}
+nav button{flex:1;border:none;background:none;font:inherit;cursor:pointer;padding:10px 0 8px;
+ color:var(--muted);font-size:12px;letter-spacing:.08em}
+nav button .ic{display:block;font-size:19px;line-height:1.3}
+nav button.on{color:var(--lav2);font-weight:600}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);background:#4a4458;color:#fff;
+ font-size:14px;padding:10px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;z-index:60;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(min-width:700px){.wrap{padding-top:44px}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <div class="moon">☾</div>
+  <h1>月下塔罗</h1>
+  <div class="sub">静下心来，抽一张属于你的牌</div>
+ </header>
+
+ <!-- 每日一抽 -->
+ <section class="panel on" id="panel-daily">
+  <div class="box">
+   <h2>每日一抽</h2>
+   <p class="hint" id="dailyDate"></p>
+   <div class="daily-stage">
+    <div class="tcard" id="dailyCard"></div>
+    <div id="dailyInfo" style="width:100%"></div>
+   </div>
+   <p class="hint" style="text-align:center" id="dailyHint">轻点牌面，翻开今天的牌</p>
+  </div>
+ </section>
+
+ <!-- 自由抽牌 -->
+ <section class="panel" id="panel-free">
+  <div class="box">
+   <h2>自由抽牌</h2>
+   <p class="hint">心里想着一个问题，或者什么都不想，只是抽。抽几张、翻哪张，都由你决定。</p>
+   <div style="margin-top:14px">
+    <input type="text" id="qInput" placeholder="想问的问题（可以不写）" maxlength="120">
+   </div>
+   <div class="deck-stage" id="deckStage">
+    <div class="deckstack" id="deckStack">
+     <div class="mini back"><span class="bmoon">☾</span></div>
+     <div class="mini back"><span class="bmoon">☾</span></div>
+     <div class="mini back"><span class="bmoon">☾</span></div>
+    </div>
+    <div class="row" id="deckBtns">
+     <button class="btn" id="shuffleBtn">开始洗牌</button>
+    </div>
+    <div class="status" id="freeStatus"></div>
+   </div>
+   <div class="fan" id="fan"><div class="fan-inner" id="fanInner"></div></div>
+   <div class="row" id="quickRow" style="display:none">
+    <button class="btn ghost small" data-q="1">抽 1 张</button>
+    <button class="btn ghost small" data-q="3">抽 3 张</button>
+    <button class="btn ghost small" data-q="5">抽 5 张</button>
+    <button class="btn ghost small" id="flipAllBtn">全部翻开</button>
+   </div>
+   <div class="drawn" id="drawn"></div>
+   <div id="saveArea" style="display:none;margin-top:20px">
+    <textarea id="noteInput" rows="3" placeholder="我觉得这张牌想说的是……（写下你的解读）"></textarea>
+    <div class="row">
+     <button class="btn" id="saveBtn">保存这次抽牌</button>
+     <button class="btn ghost" id="resetBtn">重新开始</button>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- 牌义图鉴 -->
+ <section class="panel" id="panel-book">
+  <div class="box">
+   <h2>牌义图鉴</h2>
+   <p class="hint">78 张牌都在这里，点开任意一张看它的关键词和意思。</p>
+   <div class="filters" id="filters" style="margin-top:14px"></div>
+   <div class="grid" id="bookGrid"></div>
+  </div>
+ </section>
+
+ <!-- 抽牌记录 -->
+ <section class="panel" id="panel-rec">
+  <div class="box">
+   <h2>抽牌记录</h2>
+   <p class="hint">你保存过的每一次抽牌，都留在这里。</p>
+   <div id="recList"></div>
+  </div>
+ </section>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<nav><div class="in">
+ <button data-p="daily" class="on"><span class="ic">☾</span>每日一抽</button>
+ <button data-p="free"><span class="ic">✦</span>自由抽牌</button>
+ <button data-p="book"><span class="ic">❋</span>牌义图鉴</button>
+ <button data-p="rec"><span class="ic">✎</span>抽牌记录</button>
+</div></nav>
+
+<script>
+/* 78 张伟特塔罗：[英文名, 中文名, 花色(M大阿尔克那/W权杖/C圣杯/S宝剑/P钱币), 编号, 符号, 正位关键词, 逆位关键词, 白话意思] */
+var CARDS=[
+["The Fool","愚者","M","0","✧","开始、自由、冒险、信任","鲁莽、犹豫、不安、逃避现实","一段新的旅程正在开始，你不需要什么都准备好，带着好奇心先迈出第一步就好。只是也要留意脚下，别因为太兴奋而忽略了现实的提醒。"],
+["The Magician","魔术师","M","I","∞","行动力、创造、资源齐全、心想事成","力不从心、拖延、自我怀疑、计划落空","你手边其实已经有需要的工具和能力了，缺的只是动手去做。把想法变成行动，事情会比你想的更顺利。"],
+["The High Priestess","女祭司","M","II","☾","直觉、安静、内在智慧、等待","忽略直觉、秘密、情绪压抑、想太多","答案不在外面吵闹的声音里，而在你心里。其实你已经隐约知道了，只是需要安静下来听一听。"],
+["The Empress","皇后","M","III","❀","丰盛、滋养、温柔、享受生活","过度付出、依赖、停滞、忽略自己","这是一段适合好好照顾自己、享受生活美好的时期。你值得被温柔对待，也别忘了先滋养自己，再去照顾别人。"],
+["The Emperor","皇帝","M","IV","♜","秩序、稳定、掌控、责任感","固执、控制欲、僵化、压力过大","现在需要的是把事情理出秩序、稳稳地推进。建立规则和边界会让你安心，但也别把自己逼得太紧。"],
+["The Hierophant","教皇","M","V","✚","传统、学习、指引、被认可","打破常规、质疑、束缚感、不合群","跟着既有的规则或向有经验的人请教，会让你少走弯路。如果心里觉得被束缚，也可以想想哪些规矩其实可以放下。"],
+["The Lovers","恋人","M","VI","♡","心动、选择、契合、真心相待","犹豫不决、关系失衡、逃避选择、价值观冲突","这张牌讲的是心与心的靠近，也讲一个需要用真心去做的选择。听听自己真正想要的是什么，别只选别人期待的那个。"],
+["The Chariot","战车","M","VII","➹","前进、决心、克服阻碍、掌控方向","失控、方向混乱、急躁、受挫","只要方向明确、握紧缰绳，你就能冲过眼前的阻碍。别被一时的情绪带偏，稳住节奏往前走。"],
+["Strength","力量","M","VIII","❁","温柔的坚强、耐心、勇气、自制","没自信、焦虑、硬撑、情绪失控","真正的力量不是硬碰硬，而是温柔而坚定。你比自己以为的更有耐心和勇气，慢慢来也能驯服心里的不安。"],
+["The Hermit","隐者","M","IX","✦","独处、沉淀、寻找答案、内省","孤单、逃避人群、钻牛角尖、迷失方向","这段时间适合一个人静一静，把心里的事情想清楚。独处不是孤单，是给自己充电和找方向的机会。"],
+["Wheel of Fortune","命运之轮","M","X","◎","转机、好运、变化、顺势而为","时运不佳、计划被打乱、抗拒改变、原地打转","事情正在转动，好的变化可能就在路上。顺着节奏走，别跟变化较劲，低谷和好运都是暂时的。"],
+["Justice","正义","M","XI","⚖","公平、诚实、因果、理性判断","不公平、逃避责任、偏心、决定失衡","种什么因得什么果，现在是把事情摊开、诚实面对的时候。做决定时尽量客观，你付出的都会以某种方式回来。"],
+["The Hanged Man","倒吊人","M","XII","▽","暂停、换个角度、等待、放下执念","无谓的牺牲、拖延、卡住、想不通","事情暂时推进不了，不如先停下来换个角度看。有时候放下执念，答案反而自己浮出来了。"],
+["Death","死神","M","XIII","❦","结束、告别、蜕变、新的开始","害怕改变、拖着不放、停滞、旧事重提","这张牌很少真的指死亡，它说的是一个阶段的结束。告别旧的，才能给新的腾出位置，蜕变往往就藏在放手之后。"],
+["Temperance","节制","M","XIV","≈","平衡、调和、耐心、慢慢来","失衡、急躁、过度、配合不良","别急着一步到位，把不同的部分慢慢调和到刚刚好。生活和情绪都需要平衡，细水长流反而走得远。"],
+["The Devil","恶魔","M","XV","✠","欲望、束缚、沉迷、看清阴影","挣脱束缚、觉醒、放下执念、重获自由","你可能被某种欲望、习惯或关系绑住了，明明不舒服却放不下。先看清是什么在绑你，锁链其实没有你想的那么牢。"],
+["The Tower","高塔","M","XVI","⚡","突变、崩塌、真相揭晓、破而后立","害怕改变、余震未平、勉强维持、延迟的爆发","一个突如其来的变化打乱了原本的安稳，但倒下的往往是本来就不稳固的东西。废墟之上，反而能盖起更真实的。"],
+["The Star","星星","M","XVII","★","希望、疗愈、灵感、被祝福","失望、没信心、疲惫、希望落空","经历过低谷之后，希望正在慢慢回来。这是一张疗愈的牌，相信未来会变好，你的愿望值得被认真对待。"],
+["The Moon","月亮","M","XVIII","☾","不安、梦境、直觉、事情未明朗","迷雾散开、真相浮现、走出恐惧、情绪平复","眼前的事还看不真切，心里难免不安和胡思乱想。别急着下结论，等月亮的光再亮一点，真相会自己显现。"],
+["The Sun","太阳","M","XIX","☀","快乐、成功、活力、坦荡明亮","暂时低落、过度乐观、热情减退、延迟的喜悦","这是整副牌里最明亮的一张：快乐、顺利、被看见。放心去享受和表达吧，好事正在发生。"],
+["Judgement","审判","M","XX","♪","觉醒、召唤、复盘、重生","自我怀疑、逃避召唤、放不下过去、迟迟不行动","心里有个声音在召唤你做出改变，像是到了该总结过去、重新出发的时候。听从内心的召唤，别再拖了。"],
+["The World","世界","M","XXI","✿","圆满、完成、达成、新的循环","未完成、差一点、停滞、目标未达","一个阶段圆满地完成了，你做到了。好好庆祝和收尾吧，之后会有新的旅程在等你。"],
+["Ace of Wands","权杖一","W","A","","新机会、热情、灵感迸发、行动的火花","热情消退、时机未到、计划延迟、没动力","一个新的想法或机会正在冒头，像火花一样点燃了你。趁热情还在，赶紧动手把它变成真的。"],
+["Two of Wands","权杖二","W","2","","规划未来、展望、做决定、世界在等你","犹豫、害怕走出舒适圈、计划受阻、眼界受限","你站在一个十字路口，正在规划下一步。世界比你待的地方大得多，勇敢一点，选好方向就出发。"],
+["Three of Wands","权杖三","W","3","","进展顺利、等待成果、远见、扩张","延迟、进展缓慢、期望落空、目光短浅","你之前的努力正在慢慢开花结果，现在需要一点耐心等待。眼光放远些，好消息在路上了。"],
+["Four of Wands","权杖四","W","4","","庆祝、安稳、归属感、阶段性成果","不安稳、庆祝延迟、家庭摩擦、根基不牢","值得庆祝的时刻到了，身边的人和安稳的生活都是你的底气。好好享受这份踏实和快乐。"],
+["Five of Wands","权杖五","W","5","","竞争、摩擦、各说各话、良性较量","冲突缓和、避免争执、内耗、意见逐渐统一","周围有点吵，大家各有各的想法，难免摩擦。这不一定是坏事，在碰撞里反而能磨出更好的结果，别太往心里去。"],
+["Six of Wands","权杖六","W","6","","胜利、被认可、自信、好消息","没被看见、骄傲自满、失败感、期待落空","你的努力被看见了，这是属于你的高光时刻。大方接受夸奖吧，你值得这份认可。"],
+["Seven of Wands","权杖七","W","7","","坚持立场、迎战、守住成果、不退让","力不从心、想放弃、被质疑、压力过大","你站在高处守着自己的位置，虽然有点累，但别轻易退让。你坚持的东西是值得的。"],
+["Eight of Wands","权杖八","W","8","","进展飞快、消息传来、行动迅速、事情推进","延迟、消息迟迟不来、计划卡住、节奏混乱","事情突然加速了，消息和进展会接连到来。跟上节奏，别犹豫，顺势往前冲。"],
+["Nine of Wands","权杖九","W","9","","坚持到底、警惕、最后的考验、不放弃","疲惫不堪、想放弃、防备过重、旧伤复发","你已经走了很远，虽然累，但离终点不远了。再坚持一下，你比自己以为的更能扛。"],
+["Ten of Wands","权杖十","W","10","","负担过重、责任太多、硬撑、需要分担","放下重担、学会拒绝、卸下压力、力不从心","你把太多事情都扛在自己身上了，累是必然的。试着放下一些、拒绝一些，你不需要一个人扛全部。"],
+["Page of Wands","权杖侍从","W","侍从","","好奇心、新消息、探索、跃跃欲试","三分钟热度、消息延迟、没耐心、方向未定","一个让你兴奋的新消息或新想法出现了，带着好奇心去探索吧。年轻的心态本身就是礼物。"],
+["Knight of Wands","权杖骑士","W","骑士","","冲劲、冒险、行动派、热情似火","冲动、虎头蛇尾、急躁、计划不周","你现在充满冲劲，想立刻出发去闯。热情很好，但出发前稍微想一下路线，别只顾着冲。"],
+["Queen of Wands","权杖王后","W","王后","","自信、魅力、独立、温暖有力量","没自信、嫉妒、情绪化、过度强势","你身上有一种明亮又自信的光，吸引着身边的人。相信自己的魅力，大方做自己就好。"],
+["King of Wands","权杖国王","W","国王","","领导力、远见、魄力、开创局面","专断、急躁、期望过高、控制欲强","你有能力带领事情走向大格局，眼光和魄力都是你的武器。只是别太急，给身边的人一点空间。"],
+["Ace of Cups","圣杯一","C","A","","新感情、爱意涌现、心被打开、疗愈","情感堵塞、爱意落空、压抑感受、心门紧闭","心里涌起一股新的情感，可能是心动，也可能是被治愈的感觉。打开心去接受这份温柔吧。"],
+["Two of Cups","圣杯二","C","2","","互相吸引、心意相通、合作愉快、彼此珍惜","关系失衡、沟通不畅、渐行渐远、误会","两个人之间有真实的连接和默契，彼此都愿意靠近。珍惜这份互相理解，好好沟通会更亲近。"],
+["Three of Cups","圣杯三","C","3","","朋友相聚、庆祝、快乐分享、被支持","小圈子摩擦、孤单、聚会取消、流言蜚语","和朋友在一起的快乐时光，或者一件值得庆祝的事。你的快乐有人分享，难过也有人陪。"],
+["Four of Cups","圣杯四","C","4","","提不起劲、不满足、错过机会、内心倦怠","重新振作、发现新机会、走出低落、接受好意","你有点提不起劲，对眼前的东西都不太满意。其实身边可能正递来一份好意，别因为倦怠就错过它。"],
+["Five of Cups","圣杯五","C","5","","失落、遗憾、盯着失去的、难过","走出悲伤、接受现实、看见剩下的、慢慢疗愈","为失去的东西难过是很正常的。只是别忘了回头看看，你身边其实还留着值得珍惜的。"],
+["Six of Cups","圣杯六","C","6","","怀旧、童年回忆、旧人旧事、纯真的快乐","沉溺过去、放不下旧事、回忆变质、向前看","一段温暖的回忆或旧人旧事浮上心头，带着纯真和甜。怀念可以，但别让过去挡住现在的生活。"],
+["Seven of Cups","圣杯七","C","7","","选择太多、幻想、白日梦、眼花缭乱","看清现实、做出选择、幻想破灭、脚踏实地","选项和幻想太多了，反而不知道选哪个。把梦和现实分开，挑一个真正想要的，落地去做。"],
+["Eight of Cups","圣杯八","C","8","","离开、放下、寻找更深的意义、不再将就","走不掉、害怕离开、原地徘徊、舍不得","你决定离开一个不再满足你的局面，去寻找更想要的东西。这需要勇气，但将就下去只会更消耗。"],
+["Nine of Cups","圣杯九","C","9","","愿望成真、满足、享受、心里踏实","愿望落空、不满足、贪心、快乐打折","这是一张愿望牌，你想要的正在靠近，或者已经得到了。好好享受这份满足，你值得开心。"],
+["Ten of Cups","圣杯十","C","10","","幸福圆满、家庭和睦、情感丰盛、长久的快乐","家庭摩擦、幸福感打折、关系紧张、期望过高","情感上很圆满的状态，身边的人让你感到幸福和安心。珍惜这份长久的温暖。"],
+["Page of Cups","圣杯侍从","C","侍从","","浪漫消息、敏感细腻、新心动、直觉敏锐","情绪化、消息落空、想太多、感情不成熟","一个温柔的小消息或小心动出现了，你的感受力特别敏锐。听听直觉，它在悄悄告诉你什么。"],
+["Knight of Cups","圣杯骑士","C","骑士","","浪漫、追求、温柔的行动、跟着心走","不切实际、情绪化、承诺落空、忽冷忽热","有人带着真心向你靠近，或者你想为喜欢的人做点什么。浪漫很好，也记得把脚踩在地上。"],
+["Queen of Cups","圣杯王后","C","王后","","温柔体贴、共情力强、直觉准、被爱包围","情绪泛滥、过度敏感、依赖、忽略自己","你有一颗柔软又敏锐的心，很能理解别人的感受。照顾别人的同时，也记得照顾自己的情绪。"],
+["King of Cups","圣杯国王","C","国王","","情绪稳定、包容、成熟温和、值得依靠","情绪压抑、冷漠、喜怒无常、逃避感受","你能稳稳地安放自己的情绪，也能包容身边的人。这种成熟的温柔，是很可靠的力量。"],
+["Ace of Swords","宝剑一","S","A","","看清真相、突破、思路清晰、新决定","思路混乱、误判、沟通受阻、真相被掩盖","脑子突然清醒了，事情的真相和方向变得明朗。抓住这份清晰，果断做出决定。"],
+["Two of Swords","宝剑二","S","2","","僵局、难以抉择、暂时回避、需要平衡","打破僵局、做出选择、信息浮现、不得不面对","你卡在两个选项中间，不想选也不敢看。信息其实够了，摘下眼罩面对它，僵局才会松动。"],
+["Three of Swords","宝剑三","S","3","","心痛、失望、被伤到、难过的事","伤口愈合、走出痛苦、原谅、慢慢释怀","心里有一处真实的痛，可能是失望或被伤到。允许自己难过，伤口会慢慢愈合的，你也会更懂自己。"],
+["Four of Swords","宝剑四","S","4","","休息、暂停、恢复元气、暂时退开","休息不够、被迫行动、焦虑难安、恢复缓慢","你需要好好休息了，暂时放下手边的一切。养好精神再出发，不是偷懒，是必要的修复。"],
+["Five of Swords","宝剑五","S","5","","冲突、赢了面子输了里子、争执、不愉快","和解、放下争执、认输止损、关系修复","一场争执里就算赢了，也可能伤了关系。想想什么更重要，有时候退一步反而是赢。"],
+["Six of Swords","宝剑六","S","6","","过渡、离开困境、慢慢好转、前往平静","走不出来、过渡受阻、旧事纠缠、迟迟不出发","你正在离开一段难熬的时期，往更平静的地方去。虽然还没完全好，但方向是对的，慢慢来。"],
+["Seven of Swords","宝剑七","S","7","","策略、暗中行事、不坦诚、需要机智","坦白、计划败露、良心不安、回归诚实","事情里可能有人没说实话，或者你需要用点策略。机智可以，但别用欺骗去换想要的结果。"],
+["Eight of Swords","宝剑八","S","8","","被困住、自我设限、无力感、想太多","挣脱束缚、看清出路、重获自由、想通了","你觉得自己被困住了，但很多限制其实是自己想出来的。眼罩摘下来你会发现，出路一直都在。"],
+["Nine of Swords","宝剑九","S","9","","焦虑、失眠、想太多、半夜胡思乱想","焦虑缓解、想通了、走出阴影、寻求帮助","半夜醒来胡思乱想、越想越焦虑的感觉很真实。但很多担心其实被放大了，天亮之后会好很多，也可以找人聊聊。"],
+["Ten of Swords","宝剑十","S","10","","触底、结束、被伤透、黎明前的黑暗","触底反弹、慢慢恢复、最坏的已过去、重生","事情到了最难的谷底，感觉被伤透了。但这也意味着最坏的已经过去，接下来只会慢慢好起来。"],
+["Page of Swords","宝剑侍从","S","侍从","","好奇、打探消息、机灵、想弄清楚","流言蜚语、说话伤人、消息不实、冲动发言","你对某件事充满好奇，想打探清楚。保持机灵很好，但说话前想一想，别让好奇心变成伤人的话。"],
+["Knight of Swords","宝剑骑士","S","骑士","","行动迅速、直来直去、冲向目标、果断","鲁莽、说话太冲、计划不周、半路受挫","你想立刻冲出去把事情解决，速度很快。只是冲之前看清方向，别让急躁伤到自己和别人。"],
+["Queen of Swords","宝剑王后","S","王后","","清醒独立、看透本质、界限分明、不拖泥带水","冷漠、刻薄、封闭内心、过于理性","你看事情很透彻，也很清楚自己的界限。这份清醒是保护你的铠甲，偶尔也可以对自己柔软一点。"],
+["King of Swords","宝剑国王","S","国王","","理性公正、逻辑清晰、权威、冷静判断","冷酷、独断、滥用理性、情感疏离","用理性和逻辑来处理事情会很有效，你的判断值得信任。只是别忘了，道理之外还有人情。"],
+["Ace of Pentacles","钱币一","P","A","","新机会、财运、踏实的开始、种子","机会错失、财务不稳、计划延迟、根基未稳","一个踏实的新机会出现了，可能是钱、工作或生活上的好事。像种下一颗种子，好好浇灌它。"],
+["Two of Pentacles","钱币二","P","2","","多头忙碌、平衡收支、灵活应变、两头兼顾","忙不过来、财务失衡、顾此失彼、需要取舍","你同时在忙好几件事，像在抛接球一样。灵活应变是你的本事，但也要留意别把自己累垮。"],
+["Three of Pentacles","钱币三","P","3","","合作、技能被认可、团队协作、认真打磨","配合不良、技能未被看见、敷衍了事、单打独斗","和别人合作能把事情做得更好，你的认真和手艺会被看见。虚心学习、好好配合，成果会很扎实。"],
+["Four of Pentacles","钱币四","P","4","","守财、节俭、抓紧不放、缺乏安全感","放手、学会分享、财务松动、不再紧绷","你把钱或拥有的东西抓得很紧，可能是缺乏安全感。节俭是好事，但抓得太紧，手就没法接住新的好东西了。"],
+["Five of Pentacles","钱币五","P","5","","手头紧、孤单无助、被落下、困难时期","走出困境、得到帮助、情况好转、重新被接纳","这段时间手头或心里都有点紧，感觉被落下了。但帮助其实就在附近，开口求助不丢人，困难是暂时的。"],
+["Six of Pentacles","钱币六","P","6","","给予与接受、慷慨、被帮助、收支平衡","不平等的给予、欠人情、吝啬、帮助落空","给予和接受之间正在流动，可能是你帮了别人，也可能是有人来帮你。心怀感恩地接受，也大方地分享。"],
+["Seven of Pentacles","钱币七","P","7","","等待收获、评估进展、耐心、耕耘中","没耐心、收获不及预期、白忙一场、想放弃","你种下的东西还在生长，现在是耐心等待和评估的时候。别急着拔苗，收获需要时间。"],
+["Eight of Pentacles","钱币八","P","8","","专心练习、打磨技能、勤奋、精益求精","敷衍、没耐心、技能停滞、三心二意","专心把一件事练好、做精，你的努力正在一点点变成真本事。枯燥的练习，最后都会算数。"],
+["Nine of Pentacles","钱币九","P","9","","独立富足、享受成果、优雅自在、靠自己","依赖他人、财务不稳、享受打折、孤单","靠自己的努力过上了不错的生活，这份独立和优雅是你挣来的。好好享受，也为自己骄傲一下。"],
+["Ten of Pentacles","钱币十","P","10","","家业丰盛、长久安稳、家庭富足、传承","家庭财务摩擦、安稳打折、为钱争执、根基动摇","生活和家庭都趋于安稳丰盛，是长久积累的成果。珍惜这份踏实，也记得财富之外还有亲情。"],
+["Page of Pentacles","钱币侍从","P","侍从","","学习新技能、踏实起步、好消息、认真规划","拖延、不切实际、消息延迟、学习分心","一个学习或赚钱的新机会在向你招手，你愿意踏踏实实从头学起。这份认真会带你走很远。"],
+["Knight of Pentacles","钱币骑士","P","骑士","","稳扎稳打、可靠、按部就班、不急不躁","停滞、过于保守、固执、无聊重复","你走得很稳，一步一个脚印，虽然慢但可靠。只是偶尔也可以抬头看看，别错过路边的风景。"],
+["Queen of Pentacles","钱币王后","P","王后","","务实温暖、会照顾人、理财有方、生活安稳","操心过度、忽略自己、财务焦虑、付出失衡","你把生活打理得温暖又踏实，很会照顾身边的人。记得也把这份照顾分一点给自己。"],
+["King of Pentacles","钱币国王","P","国王","","事业有成、财务稳健、可靠大方、成功人士","贪心、固执、只看钱、财务冒险","你在物质和事业上稳扎稳打，成了值得依靠的人。成功之余，别忘了生活不只有数字。"]
+];
+var SUIT_NAME={M:"大阿尔克那",W:"权杖",C:"圣杯",S:"宝剑",P:"钱币"};
+var SUIT_SYM={W:"♣",C:"♥",S:"♠",P:"✪"};
+function cardSym(c){return c[2]==="M"?c[4]:SUIT_SYM[c[2]];}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m];});}
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");
+ clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("on");},2200);}
+
+/* ---------- tabs ---------- */
+var navBtns=document.querySelectorAll("nav button");
+navBtns.forEach(function(b){b.addEventListener("click",function(){
+ navBtns.forEach(function(x){x.classList.remove("on");});b.classList.add("on");
+ document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("on");});
+ $("panel-"+b.dataset.p).classList.add("on");
+ if(b.dataset.p==="rec")renderRecords();
+ window.scrollTo({top:0,behavior:"smooth"});
+});});
+
+/* ---------- card face html ---------- */
+function faceHTML(c){
+ return '<div class="face back"><span class="bmoon">☾</span></div>'+
+ '<div class="face front"><div class="num">'+esc(c[3])+'</div>'+
+ '<div class="sym">'+cardSym(c)+'</div>'+
+ '<div class="zh">'+esc(c[1])+'</div><div class="en">'+esc(c[0])+'</div></div>';
+}
+function makeCardEl(idx,rev){
+ var c=CARDS[idx];
+ var wrap=document.createElement("div");wrap.className="revwrap"+(rev?" isrev":"");
+ var el=document.createElement("div");el.className="tcard suit-"+c[2];
+ el.innerHTML='<div class="inner">'+faceHTML(c)+'</div>';
+ wrap.appendChild(el);
+ return {wrap:wrap,card:el};
+}
+function kwHTML(kw){return kw.split("、").map(function(k){return "<span>"+esc(k)+"</span>";}).join("");}
+function meanBoxHTML(c){
+ return "<b>正位关键词</b>　"+esc(c[5])+"<br><b>逆位关键词</b>　"+esc(c[6])+"<p>"+esc(c[7])+"</p>";
+}
+
+/* ---------- 每日一抽 ---------- */
+function todayKey(){var d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+var REMIND=[
+ "今天不用急着证明什么，慢慢来也是一种前进。",
+ "把注意力放回自己身上，你的感受值得被听见。",
+ "遇到犹豫的时候，先深呼吸，再听听心里的声音。",
+ "对自己温柔一点，今天的你已经很努力了。",
+ "有些事急不来，给它一点时间，也给自己一点时间。",
+ "留意身边小小的美好，它们是今天的礼物。",
+ "想说的话就说出来，真心话最有力量。",
+ "放下一点执念，手空出来才能接住新的好运。",
+ "今天适合相信直觉，它比你以为的更准。",
+ "累了就休息，休息也是生活的一部分。",
+ "你正在走的路是对的，别因为慢就怀疑自己。",
+ "给在意的人发条消息吧，连接会带来温暖。"
+];
+function renderDaily(){
+ var key=todayKey();
+ var d=new Date();
+ $("dailyDate").textContent=d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日 · 今天的牌，抽过就固定啦";
+ var saved=null;
+ try{saved=JSON.parse(localStorage.getItem("tarot_daily")||"null");}catch(e){}
+ var host=$("dailyCard");host.innerHTML="";host.className="tcard";
+ $("dailyInfo").innerHTML="";
+ if(saved&&saved.date===key&&CARDS[saved.idx]){
+  showDaily(saved.idx,saved.rev,true);
+ }else{
+  host.innerHTML='<div class="inner"><div class="face back"><span class="bmoon">☾</span></div></div>';
+  $("dailyHint").textContent="轻点牌面，翻开今天的牌";
+  host.onclick=function(){
+   var idx=Math.floor(Math.random()*78),rev=Math.random()<0.5;
+   try{localStorage.setItem("tarot_daily",JSON.stringify({date:key,idx:idx,rev:rev}));}catch(e){}
+   showDaily(idx,rev,false);
+  };
+ }
+}
+function showDaily(idx,rev,already){
+ var c=CARDS[idx],host=$("dailyCard");
+ host.className="tcard suit-"+c[2];
+ host.innerHTML='<div class="inner">'+faceHTML(c)+'</div>';
+ host.onclick=null;
+ var front=host.querySelector(".front");
+ if(rev)front.style.transform="rotateY(180deg) rotate(180deg)";
+ requestAnimationFrame(function(){requestAnimationFrame(function(){host.classList.add("flipped");});});
+ var kw=rev?c[6]:c[5];
+ $("dailyInfo").innerHTML=
+  '<div class="name-line">'+esc(c[1])+'<span class="ori">'+(rev?"逆位":"正位")+'</span></div>'+
+  '<div class="kw">'+kwHTML(kw)+'</div>'+
+  '<p class="meaning">'+esc(c[7])+'</p>'+
+  '<div class="remind">☾ '+REMIND[idx%REMIND.length]+'</div>';
+ $("dailyHint").textContent=already?"这是你今天的牌，明天再来抽新的一张":"今天的牌已经定下来啦，明天见";
+}
+
+/* ---------- 自由抽牌 ---------- */
+var deck=[],drawnList=[],phase="idle"; /* idle|shuffling|cut|fan */
+var MAX_DRAW=10;
+function setStatus(s){$("freeStatus").textContent=s||"";}
+$("shuffleBtn").addEventListener("click",function(){
+ if(phase!=="idle")return;
+ phase="shuffling";
+ var stack=$("deckStack");stack.classList.add("shuffling");
+ $("shuffleBtn").disabled=true;
+ setStatus("正在洗牌……心里默念你的问题");
+ /* 洗牌时就定好每张牌的正逆位，像真牌一样 */
+ deck=CARDS.map(function(_,i){return {idx:i,rev:Math.random()<0.5};});
+ for(var i=deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=deck[i];deck[i]=deck[j];deck[j]=t;}
+ setTimeout(function(){
+  stack.classList.remove("shuffling");phase="cut";
+  $("deckBtns").innerHTML='<button class="btn" id="cutBtn">切牌</button>';
+  setStatus("洗好了。轻点「切牌」，或者直接点牌堆切牌");
+  $("cutBtn").addEventListener("click",doCut);
+ },1500);
+});
+$("deckStack").addEventListener("click",function(){if(phase==="cut")doCut();});
+function doCut(){
+ if(phase!=="cut")return;
+ phase="cutting";
+ var at=13+Math.floor(Math.random()*52);
+ deck=deck.slice(at).concat(deck.slice(0,at));
+ var stack=$("deckStack");stack.classList.add("cut");
+ setStatus("切好了，正在把牌摊开……");
+ setTimeout(function(){
+  stack.classList.remove("cut");
+  $("deckStage").style.display="none";
+  buildFan();phase="fan";
+  $("quickRow").style.display="flex";
+  $("saveArea").style.display="block";
+ },650);
+}
+function buildFan(){
+ var inner=$("fanInner");inner.innerHTML="";
+ deck.forEach(function(d,pos){
+  var f=document.createElement("div");f.className="fcard";f.dataset.pos=pos;
+  var rot=Math.sin(pos/(deck.length-1)*Math.PI)*0+(pos/(deck.length-1)-0.5)*14;
+  f.style.transform="rotate("+rot.toFixed(1)+"deg) translateY("+(Math.abs(pos-38.5)*0.35).toFixed(1)+"px)";
+  f.innerHTML='<div class="back"><span class="bmoon">☾</span></div>';
+  f.addEventListener("click",function(){drawFromFan(f);});
+  inner.appendChild(f);
+ });
+ $("fan").classList.add("on");
+ setStatus("牌已经摊开了，凭感觉点你想抽的牌（最多 "+MAX_DRAW+" 张）");
+}
+function drawFromFan(f){
+ if(f.classList.contains("gone"))return;
+ if(drawnList.length>=MAX_DRAW){toast("最多抽 "+MAX_DRAW+" 张哦");return;}
+ var pos=+f.dataset.pos;
+ f.classList.add("gone");
+ addDrawn(deck[pos]);
+}
+function addDrawn(d){
+ drawnList.push({idx:d.idx,rev:d.rev,flipped:false});
+ var c=CARDS[d.idx];
+ var slot=document.createElement("div");slot.className="slot";
+ var made=makeCardEl(d.idx,d.rev);
+ /* 逆位：翻开后整张牌倒过来；未翻时牌背保持正常 */
+ made.wrap.classList.remove("isrev");
+ slot.appendChild(made.wrap);
+ var cap=document.createElement("div");cap.className="cap";cap.textContent="轻点翻开";
+ slot.appendChild(cap);
+ var link=document.createElement("span");link.className="mean-link";link.textContent="牌义";
+ slot.appendChild(link);
+ var box=document.createElement("div");box.className="mean-box";box.innerHTML=meanBoxHTML(c);
+ slot.appendChild(box);
+ link.addEventListener("click",function(){box.classList.toggle("on");});
+ var item=drawnList[drawnList.length-1];
+ item.slot=slot;item.cardEl=made.card;item.wrap=made.wrap;item.cap=cap;
+ made.card.addEventListener("click",function(){flipItem(item);});
+ $("drawn").appendChild(slot);
+ setStatus("已抽 "+drawnList.length+" 张"+(drawnList.length>=MAX_DRAW?"，已经抽满啦":"，还可以继续抽，或者翻开看看"));
+}
+function flipItem(item){
+ if(item.flipped)return;
+ item.flipped=true;
+ item.cardEl.classList.add("flipped");
+ if(item.rev)setTimeout(function(){item.wrap.classList.add("isrev");},350);
+ var c=CARDS[item.idx];
+ item.cap.innerHTML=esc(c[1])+'<span class="ori">'+(item.rev?"逆位":"正位")+'</span>';
+ item.slot.classList.add("open");
+}
+document.querySelectorAll("[data-q]").forEach(function(b){
+ b.addEventListener("click",function(){
+  var n=+b.dataset.q,avail=[].slice.call(document.querySelectorAll(".fcard:not(.gone)"));
+  if(!avail.length){toast("牌已经抽完啦");return;}
+  for(var k=0;k<n&&avail.length;k++){
+   if(drawnList.length>=MAX_DRAW){toast("最多抽 "+MAX_DRAW+" 张哦");break;}
+   var pick=avail.splice(Math.floor(Math.random()*avail.length),1)[0];
+   drawFromFan(pick);
+  }
+ });
+});
+$("flipAllBtn").addEventListener("click",function(){
+ drawnList.forEach(function(item,i){setTimeout(function(){flipItem(item);},i*180);});
+});
+$("saveBtn").addEventListener("click",function(){
+ if(!drawnList.length){toast("先抽一张牌再保存哦");return;}
+ var rec={id:Date.now(),date:new Date().toISOString(),
+  q:$("qInput").value.trim(),
+  cards:drawnList.map(function(d){return {idx:d.idx,rev:d.rev};}),
+  note:$("noteInput").value.trim()};
+ var all=loadRecords();all.unshift(rec);
+ try{localStorage.setItem("tarot_records",JSON.stringify(all.slice(0,200)));}catch(e){}
+ toast("保存好啦，去「抽牌记录」里看");
+ resetFree();
+});
+$("resetBtn").addEventListener("click",resetFree);
+function resetFree(){
+ deck=[];drawnList=[];phase="idle";
+ $("drawn").innerHTML="";$("fanInner").innerHTML="";
+ $("fan").classList.remove("on");
+ $("quickRow").style.display="none";$("saveArea").style.display="none";
+ $("deckStage").style.display="flex";
+ $("qInput").value="";$("noteInput").value="";
+ $("deckBtns").innerHTML='<button class="btn" id="shuffleBtn">开始洗牌</button>';
+ setStatus("");
+ bindShuffle();
+}
+function bindShuffle(){
+ var btn=$("shuffleBtn");if(!btn)return;
+ btn.onclick=function(){
+  if(phase!=="idle")return;
+  phase="shuffling";
+  var stack=$("deckStack");stack.classList.add("shuffling");
+  btn.disabled=true;
+  setStatus("正在洗牌……心里默念你的问题");
+  deck=CARDS.map(function(_,i){return {idx:i,rev:Math.random()<0.5};});
+  for(var i=deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=deck[i];deck[i]=deck[j];deck[j]=t;}
+  setTimeout(function(){
+   stack.classList.remove("shuffling");phase="cut";
+   $("deckBtns").innerHTML='<button class="btn" id="cutBtn">切牌</button>';
+   setStatus("洗好了。轻点「切牌」，或者直接点牌堆切牌");
+   $("cutBtn").addEventListener("click",doCut);
+  },1500);
+ };
+}
+
+/* ---------- 牌义图鉴 ---------- */
+var filterSuit="ALL";
+function renderBook(){
+ var f=$("filters");f.innerHTML="";
+ [["ALL","全部"],["M","大阿尔克那"],["W","权杖"],["C","圣杯"],["S","宝剑"],["P","钱币"]].forEach(function(pair){
+  var b=document.createElement("button");
+  b.className="chip"+(filterSuit===pair[0]?" on":"");b.textContent=pair[1];
+  b.addEventListener("click",function(){filterSuit=pair[0];renderBook();});
+  f.appendChild(b);
+ });
+ var g=$("bookGrid");g.innerHTML="";
+ CARDS.forEach(function(c,idx){
+  if(filterSuit!=="ALL"&&c[2]!==filterSuit)return;
+  var d=document.createElement("div");d.className="gcard suit-"+c[2];
+  d.innerHTML='<div class="face front"><div class="num">'+esc(c[3])+'</div><div class="sym">'+cardSym(c)+
+   '</div><div class="zh">'+esc(c[1])+'</div><div class="en">'+esc(c[0])+'</div></div>';
+  d.addEventListener("click",function(){openCardDetail(idx);});
+  g.appendChild(d);
+ });
+}
+
+/* ---------- 弹窗 ---------- */
+function openSheet(html){
+ $("sheet").innerHTML='<button class="close" id="sheetClose">✕</button>'+html;
+ $("modal").classList.add("on");
+ $("sheetClose").addEventListener("click",closeSheet);
+}
+function closeSheet(){$("modal").classList.remove("on");}
+$("modal").addEventListener("click",function(e){if(e.target===$("modal"))closeSheet();});
+function openCardDetail(idx){
+ var c=CARDS[idx];
+ openSheet(
+  '<h3>'+esc(c[1])+'</h3><div class="en-sub">'+esc(c[0])+' · '+SUIT_NAME[c[2]]+'</div>'+
+  '<div class="stage"><div class="tcard suit-'+c[2]+' flipped"><div class="inner">'+faceHTML(c)+'</div></div></div>'+
+  '<div class="kw">'+kwHTML(c[5])+'</div>'+
+  '<div class="mean-box on" style="margin-top:14px">'+meanBoxHTML(c)+'</div>'
+ );
+}
+
+/* ---------- 抽牌记录 ---------- */
+function loadRecords(){
+ try{return JSON.parse(localStorage.getItem("tarot_records")||"[]");}catch(e){return [];}
+}
+function fmtDate(iso){
+ var d=new Date(iso);
+ return d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日 "+
+  String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
+function renderRecords(){
+ var all=loadRecords(),host=$("recList");host.innerHTML="";
+ if(!all.length){
+  host.innerHTML='<div class="empty">还没有记录<br>去自由抽牌，保存你的第一次抽牌吧 ☾</div>';
+  return;
+ }
+ all.forEach(function(r){
+  var d=document.createElement("div");d.className="rec";
+  d.innerHTML='<div class="d">'+fmtDate(r.date)+'</div>'+
+   '<div class="q">'+esc(r.q||"无问题 · 纯抽牌")+'</div>'+
+   '<div class="cs">'+r.cards.map(function(cd){
+     return esc(CARDS[cd.idx][1])+(cd.rev?"（逆位）":"（正位）");}).join(" · ")+'</div>';
+  d.addEventListener("click",function(){openRecord(r);});
+  host.appendChild(d);
+ });
+}
+function openRecord(r){
+ var cardsHtml=r.cards.map(function(cd){
+  var c=CARDS[cd.idx];
+  return '<div class="slot open"><div class="revwrap'+(cd.rev?" isrev":"")+'">'+
+   '<div class="tcard suit-'+c[2]+' flipped"><div class="inner">'+faceHTML(c)+'</div></div></div>'+
+   '<div class="cap">'+esc(c[1])+'<span class="ori">'+(cd.rev?"逆位":"正位")+'</span></div>'+
+   '<div class="mean-box" id="rb-'+cd.idx+'-'+(cd.rev?1:0)+'">'+meanBoxHTML(c)+'</div></div>';
+ }).join("");
+ openSheet(
+  '<h3>'+esc(r.q||"无问题 · 纯抽牌")+'</h3><div class="en-sub">'+fmtDate(r.date)+'</div>'+
+  '<div class="detail-cards">'+cardsHtml+'</div>'+
+  (r.note?'<div class="note-view">'+esc(r.note)+'</div>':'<p class="hint">这次没有写解读。</p>')+
+  '<div class="row"><button class="btn danger small" id="delRec">删除这条记录</button></div>'
+ );
+ /* 点牌面展开/收起牌义 */
+ $("sheet").querySelectorAll(".detail-cards .slot").forEach(function(slot){
+  slot.querySelector(".tcard").style.cursor="pointer";
+  slot.querySelector(".tcard").addEventListener("click",function(){
+   slot.querySelector(".mean-box").classList.toggle("on");
+  });
+ });
+ $("delRec").addEventListener("click",function(){
+  if(!confirm("确定要删除这条抽牌记录吗？删掉就找不回来啦。"))return;
+  var all=loadRecords().filter(function(x){return x.id!==r.id;});
+  try{localStorage.setItem("tarot_records",JSON.stringify(all));}catch(e){}
+  closeSheet();renderRecords();toast("已删除");
+ });
+}
+
+/* ---------- 启动 ---------- */
+renderDaily();
+renderBook();
+renderRecords();
+</script>
+</body>
+</html>
