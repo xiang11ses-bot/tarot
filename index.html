@@ -106,28 +106,41 @@ body::before{content:"✦  ·  ☾  ·  ✧  ·  ✦  ·  ☾  ·  ✧  ·  ✦ 
 .arc-cut.done .arc-half-r{animation:arcCutR .8s ease both}
 @keyframes arcCutL{0%{transform:none}45%{transform:translate(-46px,-8px) rotate(-5deg)}100%{transform:translate(52px,4px) rotate(2deg)}}
 @keyframes arcCutR{0%{transform:none}45%{transform:translate(46px,-14px) rotate(5deg)}100%{transform:translate(-52px,-2px) rotate(-2deg)}}
-/* 扇面 */
-.arc-tray{display:flex;gap:10px;overflow-x:auto;padding:14px 4px 8px;min-height:118px;
+/* 牌轮 */
+.arc-tray{display:flex;gap:9px;overflow-x:auto;padding:10px 4px 6px;min-height:100px;
   scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .arc-tray::-webkit-scrollbar{display:none}
 .arc-tray:empty::after{content:"抽到的牌会来到这里 ✦";color:#c3b4dd;font-size:13px;margin:auto}
-.arc-tray img,.arc-tray .arc-back{width:60px;height:102px;border-radius:9px;object-fit:cover;
+.arc-tray img,.arc-tray .arc-back{width:52px;height:88px;border-radius:9px;object-fit:cover;
   box-shadow:0 6px 16px rgba(140,115,190,.25);flex:0 0 auto}
 .arc-tray .arc-back::before{font-size:24px}
-.arc-fanwrap{overflow-x:auto;overflow-y:hidden;padding:34px 6px 16px;scrollbar-width:none;
-  -webkit-overflow-scrolling:touch;cursor:grab}
-.arc-fanwrap::-webkit-scrollbar{display:none}
-.arc-fan{display:flex;width:max-content;padding:0 42vw}
-.arc-fancard{width:74px;height:126px;margin-left:-38px;transform-origin:50% 130%;
-  transition:transform .25s,margin .25s;cursor:pointer;position:relative;
-  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.arc-fancard:first-child{margin-left:0}
-.arc-fancard .arc-back{width:74px;height:126px}
-.arc-fancard .arc-back::before{font-size:28px}
-.arc-fancard:hover{transform:translateY(-16px) rotate(var(--r,0deg))!important;z-index:5}
-.arc-fancard.picked{opacity:0;pointer-events:none}
-.arc-fancard.enter{animation:arcFanIn .55s ease both}
-@keyframes arcFanIn{from{opacity:0;transform:translateY(46px) rotate(0deg)}to{opacity:1}}
+.arc-wheelwrap{position:relative;height:338px;overflow:hidden;margin:2px -20px 0;
+  touch-action:none;cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+  background:radial-gradient(ellipse 72% 58% at 50% 92%,rgba(222,207,245,.55),rgba(255,255,255,0) 72%)}
+.arc-wheelwrap:active{cursor:grabbing}
+.arc-wheel{position:absolute;left:50%;top:-382px;width:1200px;height:1200px;margin:-600px 0 0 -600px;
+  will-change:transform;transform:rotate(0deg)}
+.arc-wheelcard{position:absolute;left:50%;top:50%;width:66px;height:112px;margin:-56px 0 0 -33px;
+  cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.arc-wheelcard .arc-back{width:66px;height:112px;border-radius:11px;box-shadow:none;
+  transition:transform .28s ease,border-color .28s ease,background .28s ease}
+.arc-wheelcard .arc-back::before{font-size:27px;text-shadow:none}
+.arc-wheelcard .arc-back::after{font-size:8px;letter-spacing:3px}
+.arc-wheelcard.front{z-index:6}
+.arc-wheelcard.front .arc-back{transform:translateY(-13px) scale(1.14);border-color:#d9b96c;
+  box-shadow:0 0 0 3px rgba(217,185,108,.38),0 12px 24px rgba(160,128,74,.22)}
+.arc-wheelcard.picked{cursor:default}
+.arc-wheelcard.picked .arc-back{background:rgba(255,255,255,.28);border:2px dashed #cdbfe4;box-shadow:none}
+.arc-wheelcard.picked .arc-back::before,.arc-wheelcard.picked .arc-back::after{opacity:.16}
+.arc-wheelmark{position:absolute;left:50%;bottom:50px;width:86px;height:132px;margin-left:-43px;
+  border:1px solid rgba(201,168,106,.34);border-radius:16px;pointer-events:none}
+.arc-wheelmark::after{content:"✦";position:absolute;left:50%;top:-24px;transform:translateX(-50%);
+  color:#c9a86a;font-size:17px}
+.arc-wheelfade{position:absolute;top:0;bottom:0;width:54px;pointer-events:none;z-index:7}
+.arc-wheelfade.l{left:0;background:linear-gradient(90deg,rgba(255,255,255,.92),rgba(255,255,255,0))}
+.arc-wheelfade.r{right:0;background:linear-gradient(270deg,rgba(255,255,255,.92),rgba(255,255,255,0))}
+body.arc-wheel-moving .arc-moon{animation-play-state:paused}
+body.arc-wheel-moving .arc-spark{display:none}
 .arc-fly{position:fixed;z-index:60;pointer-events:none;border-radius:10px;
   box-shadow:0 14px 34px rgba(140,115,190,.45);transition:all .62s cubic-bezier(.3,.7,.3,1)}
 /* 翻牌 */
@@ -196,7 +209,7 @@ body::before{content:"✦  ·  ☾  ·  ✧  ·  ✦  ·  ☾  ·  ✧  ·  ✦ 
 .arc-empty{text-align:center;color:#b6aac9;padding:44px 10px;font-size:14.5px;line-height:2}
 /* 底部导航 */
 .arc-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;
-  background:rgba(255,255,255,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  background:rgba(255,255,255,.97);
   border-top:1px solid #eee3f7;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
 .arc-nav-in{max-width:560px;margin:0 auto;display:flex}
 .arc-nav button{flex:1;background:none;border:none;cursor:pointer;padding:6px 0 2px;
@@ -296,7 +309,7 @@ body::before{content:"✦  ·  ☾  ·  ✧  ·  ✦  ·  ☾  ·  ✧  ·  ✦ 
           <button class="arc-btn" id="toCut">洗好了，去切牌</button>
           <div class="arc-row">
             <button class="arc-btn plain" id="shuffleAgain">再洗一次</button>
-            <button class="arc-btn plain" id="skipCut">跳过切牌，直接摊牌</button>
+            <button class="arc-btn plain" id="skipCut">跳过切牌，直接转牌轮</button>
           </div>
           <div class="arc-row" id="quickRow1">
             <button class="arc-btn plain" data-quick="1">快速抽 1 张</button>
@@ -315,27 +328,33 @@ body::before{content:"✦  ·  ☾  ·  ✧  ·  ✦  ·  ☾  ·  ✧  ·  ✦ 
           <div class="arc-back arc-half-r" id="cutHalf"></div>
         </div>
         <p class="arc-hint" id="cutHint">拖动右边的牌堆 →</p>
-        <button class="arc-btn" id="toFan" style="display:none">摊开牌面</button>
+        <button class="arc-btn" id="toFan" style="display:none">进入牌轮</button>
         <div class="arc-row">
           <button class="arc-btn plain" id="cutBtn">点这里切牌</button>
-          <button class="arc-btn plain" id="cutSkip">不切了，摊牌</button>
+          <button class="arc-btn plain" id="cutSkip">不切了，转牌轮</button>
         </div>
         <button class="arc-link" data-back="3">‹ 回到洗牌</button>
       </div>
 
       <div class="arc-step" id="step5">
-        <h2>摊牌抽牌</h2>
-        <p class="arc-sub">左右滑动浏览牌面，凭感觉点选，最多 10 张。</p>
+        <h2>转动牌轮</h2>
+        <p class="arc-sub">78 张牌都在轮盘上，轻轻拨动就会一直转；停在正前方的，就是与你有缘的那张。</p>
         <div class="arc-tray" id="drawTray"></div>
         <p class="arc-hint" id="drawCount">已抽 0 / 10 张</p>
-        <div class="arc-fanwrap" id="fanWrap"><div class="arc-fan" id="fan"></div></div>
-        <button class="arc-btn" id="toFlip" disabled>抽好了，去翻牌</button>
+        <div class="arc-wheelwrap" id="wheelWrap" aria-label="塔罗牌轮盘，可拖动旋转">
+          <div class="arc-wheel" id="wheel"></div>
+          <div class="arc-wheelmark"></div>
+          <div class="arc-wheelfade l"></div><div class="arc-wheelfade r"></div>
+        </div>
+        <button class="arc-btn" id="drawFront">抽这张 ✦</button>
+        <p class="arc-hint" id="wheelHint">拖动轮盘旋转，也可以点旁边的牌让它转到正前方</p>
+        <button class="arc-btn plain" id="toFlip" disabled>抽好了，去翻牌</button>
         <div class="arc-row">
           <button class="arc-btn plain" data-quick="1">快速抽 1 张</button>
           <button class="arc-btn plain" data-quick="3">快速抽 3 张</button>
           <button class="arc-btn plain" data-quick="5">快速抽 5 张</button>
         </div>
-        <button class="arc-link" id="fanReshuffle">重新洗牌</button>
+        <button class="arc-link" id="wheelReshuffle">重新洗牌</button>
       </div>
 
       <div class="arc-step" id="step6">
@@ -344,7 +363,7 @@ body::before{content:"✦  ·  ☾  ·  ✧  ·  ✦  ·  ☾  ·  ✧  ·  ✦ 
         <div class="arc-fliprow" id="flipRow"></div>
         <button class="arc-btn" id="flipAll">全部翻开</button>
         <button class="arc-btn plain" id="toRead" disabled>查看解读</button>
-        <button class="arc-link" data-back="5">‹ 回到摊牌</button>
+        <button class="arc-link" data-back="5">‹ 回到牌轮</button>
       </div>
 
       <div class="arc-step" id="step7">
@@ -619,6 +638,7 @@ function showView(v){curView=v;
   for(var i=0;i<btns.length;i++)btns[i].classList.toggle("on",btns[i].getAttribute("data-view")===v);
   window.scrollTo(0,0);
   if(v==="records")renderRecords();
+  if(v==="book"&&!bookRendered)renderBook("all");
   if(v==="free")startBreath();else stopBreath();
 }
 var navBtns=document.querySelectorAll(".arc-nav button");
@@ -726,7 +746,7 @@ $("dailyCard").addEventListener("pointerdown",function(e){
 
 /* ---------- 星星粒子 ---------- */
 function sparkle(host,n){
-  if(REDUCED||!host)return;
+  if(REDUCED||!host||document.body.classList.contains("arc-wheel-moving"))return;
   for(var i=0;i<(n||6);i++){
     var s=document.createElement("span");s.className="arc-spark";
     s.textContent=Math.random()<0.5?"✦":"✧";
@@ -740,15 +760,16 @@ function sparkle(host,n){
 }
 
 /* ---------- 自由抽牌状态 ---------- */
-var S={step:1,topic:3,deck:[],drawn:[],shuffled:false,cutDone:false,selRead:-1};
+var S={step:1,topic:3,deck:[],drawn:[],picked:{},shuffled:false,cutDone:false,selRead:-1};
 var SAY={1:"先陪我呼吸几次，把心放慢一点。",
  2:"想问什么都可以，不写也没关系，选个主题就好。",
  3:"按住牌堆，感受牌在手里流动。",
  4:"轻轻切一下，让直觉决定位置。",
- 5:"凭感觉点选，抽几张都可以。",
+ 5:"拨动牌轮，停在正前方的牌就抽它。",
  6:"一张一张翻开，慢慢看牌面。",
  7:"点开每张牌，写下你的理解。"};
 function goStep(n){
+  if(n!==5&&typeof stopWheelMotion==="function")stopWheelMotion();
   S.step=n;
   for(var i=1;i<=7;i++)$("step"+i).classList.toggle("on",i===n);
   var dots=$("stepDots").children;
@@ -815,7 +836,7 @@ function holdBegin(e){
   holdTimer=setInterval(function(){
     var p=Math.min(1,(Date.now()-holdStart)/1600);
     ring.style.strokeDashoffset=String(503*(1-p));
-    if(Math.random()<0.3)sparkle($("deckZone"),1);
+    if(Math.random()<0.12)sparkle($("deckZone"),1);
     if(p>=1)holdEnd(true);
   },50);
 }
@@ -835,7 +856,7 @@ $("shuffleAgain").addEventListener("click",function(){
   $("shuffleAfter").style.display="none";
   $("shuffleHint").textContent="按住不放，集满一圈就洗好了";});
 $("toCut").addEventListener("click",function(){resetCut();goStep(4);});
-$("skipCut").addEventListener("click",function(){enterFan();});
+$("skipCut").addEventListener("click",function(){enterWheel();});
 
 /* 切牌 */
 function resetCut(){
@@ -874,102 +895,234 @@ $("cutHalf").addEventListener("pointermove",function(e){
     if(cutDrag&&!S.cutDone)$("cutHalf").style.transform="";
     cutDrag=null;});});
 $("cutBtn").addEventListener("click",doCut);
-$("cutSkip").addEventListener("click",function(){enterFan();});
-$("toFan").addEventListener("click",function(){enterFan();});
+$("cutSkip").addEventListener("click",function(){enterWheel();});
+$("toFan").addEventListener("click",function(){enterWheel();});
 
-/* 摊牌 */
-function enterFan(){
-  if(!S.shuffled)buildDeck(),S.shuffled=true;
-  S.drawn=[];
-  buildFan();renderTray();
-  goStep(5);
-  setTimeout(function(){
-    var w=$("fanWrap");w.scrollLeft=(w.scrollWidth-w.clientWidth)/2;},60);
+/* 无限牌轮：78 张固定在同一个大圆上，只旋转容器本身 */
+var WHEEL_STEP=360/78;
+var wheel={angle:0,vel:0,raf:null,tween:null,front:-1,els:[],drag:null,autoTimer:null};
+function wheelFrontPos(angle){
+  return ((Math.round(-angle/WHEEL_STEP)%78)+78)%78;
 }
-function buildFan(){
-  var fan=$("fan");fan.innerHTML="";
-  S.deck.forEach(function(card,i){
+function paintWheel(force){
+  $("wheel").style.transform="rotate("+wheel.angle+"deg)";
+  var pos=wheelFrontPos(wheel.angle);
+  if(force||pos!==wheel.front){
+    if(wheel.els[wheel.front])wheel.els[wheel.front].classList.remove("front");
+    wheel.front=pos;
+    if(wheel.els[pos])wheel.els[pos].classList.add("front");
+    var btn=$("drawFront");
+    if(S.drawn.length>=10){btn.disabled=true;btn.textContent="已经抽满 10 张啦";}
+    else if(S.picked[pos]){btn.disabled=true;btn.textContent="这张已经抽走啦，转动牌轮";}
+    else{btn.disabled=false;btn.textContent="抽这张 ✦";}
+  }
+}
+function setWheelMoving(on){
+  if(document.body&&document.body.classList)
+    document.body.classList.toggle("arc-wheel-moving",!!on);
+}
+function stopWheelMotion(){
+  if(wheel.raf){cancelAnimationFrame(wheel.raf);wheel.raf=null;}
+  wheel.tween=null;wheel.vel=0;
+  if(wheel.autoTimer){clearTimeout(wheel.autoTimer);wheel.autoTimer=null;}
+  setWheelMoving(false);
+}
+function animateWheelTo(target,dur){
+  stopWheelMotion();
+  if(REDUCED||!dur){wheel.angle=target;paintWheel(false);return;}
+  var from=wheel.angle,t0=null;
+  setWheelMoving(true);
+  function frame(t){
+    if(t0===null)t0=t;
+    var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
+    wheel.angle=from+(target-from)*e;
+    paintWheel(false);
+    if(p<1)wheel.raf=requestAnimationFrame(frame);
+    else{wheel.raf=null;wheel.angle=target;paintWheel(true);setWheelMoving(false);}
+  }
+  wheel.raf=requestAnimationFrame(frame);
+}
+function snapWheel(){
+  animateWheelTo(-Math.round(-wheel.angle/WHEEL_STEP)*WHEEL_STEP,REDUCED?0:240);
+}
+function wheelTargetForPos(pos){
+  var base=-pos*WHEEL_STEP;
+  return base+Math.round((wheel.angle-base)/360)*360;
+}
+function rotateWheelToPos(pos){
+  animateWheelTo(wheelTargetForPos(pos),REDUCED?0:520);
+}
+function startWheelInertia(){
+  var vel=wheel.vel;
+  stopWheelMotion();
+  if(REDUCED||Math.abs(vel)<0.025){snapWheel();return;}
+  var last=null;
+  setWheelMoving(true);
+  function frame(t){
+    if(last===null)last=t;
+    var dt=Math.min(40,t-last);last=t;
+    wheel.angle+=vel*dt;
+    vel*=Math.exp(-dt/680);
+    wheel.vel=vel;
+    paintWheel(false);
+    if(Math.abs(vel)>=0.018)wheel.raf=requestAnimationFrame(frame);
+    else{wheel.raf=null;setWheelMoving(false);snapWheel();}
+  }
+  wheel.raf=requestAnimationFrame(frame);
+}
+function buildWheel(){
+  var host=$("wheel");host.innerHTML="";wheel.els=[];wheel.front=-1;
+  var frag=document.createDocumentFragment();
+  for(var i=0;i<78;i++){
     var el=document.createElement("div");
-    el.className="arc-fancard enter";
-    el.style.animationDelay=Math.min(i*14,700)+"ms";
-    var rot=-9+18*(i/77);
-    el.style.setProperty("--r",rot+"deg");
-    el.style.transform="rotate("+rot+"deg)";
-    el.innerHTML='<div class="arc-back"></div>';
+    el.className="arc-wheelcard"+(S.picked[i]?" picked":"");
+    el.style.transform="rotate("+(i*WHEEL_STEP)+"deg) translateY(600px)";
     el.setAttribute("data-pos",i);
-    el.addEventListener("click",function(){pickFan(el,i);});
-    fan.appendChild(el);
-  });
+    el.innerHTML='<div class="arc-back"></div>';
+    wheel.els.push(el);frag.appendChild(el);
+  }
+  host.appendChild(frag);
+  paintWheel(true);
 }
-/* 拖拽浏览扇面 */
-(function(){
-  var w=$("fanWrap"),drag=null,moved=false;
-  w.addEventListener("pointerdown",function(e){drag={x:e.clientX,sl:w.scrollLeft};moved=false;});
-  w.addEventListener("pointermove",function(e){
-    if(!drag)return;var dx=e.clientX-drag.x;
-    if(Math.abs(dx)>6)moved=true;
-    if(moved)w.scrollLeft=drag.sl-dx;});
-  ["pointerup","pointercancel"].forEach(function(ev){
-    w.addEventListener(ev,function(){drag=null;
-      setTimeout(function(){moved=false;},30);});});
-  w.addEventListener("click",function(e){if(moved){e.stopPropagation();e.preventDefault();}},true);
-})();
+function enterWheel(){
+  if(!S.shuffled){buildDeck();S.shuffled=true;}
+  S.drawn=[];S.picked={};
+  stopWheelMotion();
+  wheel.angle=REDUCED?0:26;
+  buildWheel();renderTray();
+  goStep(5);
+  paintWheel(true);
+  if(!REDUCED)animateWheelTo(0,760);
+}
 function renderTray(){
   var tray=$("drawTray");tray.innerHTML="";
   S.drawn.forEach(function(d){
     var b=document.createElement("div");b.className="arc-back";tray.appendChild(b);});
   $("drawCount").textContent="已抽 "+S.drawn.length+" / 10 张";
   $("toFlip").disabled=S.drawn.length===0;
+  paintWheel(true);
 }
-function pickFan(el,pos){
-  if(el.classList.contains("picked"))return;
-  if(S.drawn.length>=10){toast("最多抽 10 张哦");return;}
-  var card=S.deck[pos];
-  el.classList.add("picked");
+function drawWheelPos(pos){
+  if(S.picked[pos]){toast("这张已经抽走啦，转动牌轮看看下一张");return false;}
+  if(S.drawn.length>=10){toast("最多抽 10 张哦");return false;}
+  var el=wheel.els[pos],card=S.deck[pos];
+  if(!card)return false;
+  S.picked[pos]=true;
+  if(el)el.classList.add("picked");
   whoosh();
   var tray=$("drawTray");
-  if(!REDUCED&&el.getBoundingClientRect){
+  if(!REDUCED&&el&&el.getBoundingClientRect){
     var r=el.getBoundingClientRect(),tr=tray.getBoundingClientRect();
     var fly=document.createElement("div");fly.className="arc-back arc-fly";
     fly.style.left=r.left+"px";fly.style.top=r.top+"px";
     fly.style.width=r.width+"px";fly.style.height=r.height+"px";
     document.body.appendChild(fly);
     requestAnimationFrame(function(){
-      fly.style.left=(tr.left+14+S.drawn.length*70)+"px";
-      fly.style.top=(tr.top+14)+"px";
-      fly.style.width="60px";fly.style.height="102px";fly.style.opacity=".25";});
+      fly.style.left=(tr.left+10+S.drawn.length*61)+"px";
+      fly.style.top=(tr.top+10)+"px";
+      fly.style.width="52px";fly.style.height="88px";fly.style.opacity=".25";});
     setTimeout(function(){if(fly.parentNode)fly.parentNode.removeChild(fly);},680);
   }
   S.drawn.push({idx:card.idx,rev:card.rev,flipped:false});
   setTimeout(renderTray,REDUCED?0:380);
+  paintWheel(true);
   chime([1046.5]);
+  if(S.drawn.length<10){
+    wheel.autoTimer=setTimeout(function(){
+      wheel.autoTimer=null;
+      for(var k=1;k<=78;k++){
+        var next=(pos+k)%78;
+        if(!S.picked[next]){
+          animateWheelTo(wheel.angle-k*WHEEL_STEP,REDUCED?0:520);
+          break;
+        }
+      }
+    },REDUCED?0:560);
+  }
+  return true;
 }
+function drawFront(){
+  stopWheelMotion();
+  wheel.angle=-Math.round(-wheel.angle/WHEEL_STEP)*WHEEL_STEP;
+  paintWheel(true);
+  return drawWheelPos(wheel.front);
+}
+$("drawFront").addEventListener("click",drawFront);
+/* 拖拽旋转：pointer 事件 + 惯性，rAF 中只写容器 transform */
+(function(){
+  var wrap=$("wheelWrap"),DEG_PER_PX=180/(Math.PI*600)*1.35;
+  wrap.addEventListener("pointerdown",function(e){
+    audio();stopWheelMotion();
+    var card=e.target&&e.target.closest?e.target.closest(".arc-wheelcard"):null;
+    wheel.drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),angle:wheel.angle,
+      moved:false,pos:card?parseInt(card.getAttribute("data-pos"),10):null,
+      samples:[{x:e.clientX,t:Date.now()}]};
+    setWheelMoving(true);
+    try{wrap.setPointerCapture(e.pointerId);}catch(err){}
+  },{passive:true});
+  wrap.addEventListener("pointermove",function(e){
+    var d=wheel.drag;
+    if(!d||e.pointerId!==d.id)return;
+    var dx=e.clientX-d.x;
+    if(Math.abs(dx)>6||Math.abs(e.clientY-d.y)>8)d.moved=true;
+    if(d.moved){
+      wheel.angle=d.angle-dx*DEG_PER_PX;
+      paintWheel(false);
+      var now=Date.now();
+      d.samples.push({x:e.clientX,t:now});
+      while(d.samples.length>2&&now-d.samples[0].t>120)d.samples.shift();
+    }
+  },{passive:true});
+  function endDrag(e){
+    var d=wheel.drag;
+    if(!d||e.pointerId!==d.id)return;
+    wheel.drag=null;
+    if(!d.moved&&Date.now()-d.t<600&&d.pos!==null&&!S.picked[d.pos]){
+      setWheelMoving(false);
+      if(d.pos===wheelFrontPos(wheel.angle))drawFront();
+      else rotateWheelToPos(d.pos);
+      return;
+    }
+    var a=d.samples[0],b=d.samples[d.samples.length-1],dt=Math.max(1,b.t-a.t);
+    wheel.vel=-(b.x-a.x)/dt*DEG_PER_PX;
+    if(wheel.vel>0.65)wheel.vel=0.65;
+    if(wheel.vel<-0.65)wheel.vel=-0.65;
+    setWheelMoving(false);
+    startWheelInertia();
+  }
+  wrap.addEventListener("pointerup",endDrag,{passive:true});
+  wrap.addEventListener("pointercancel",endDrag,{passive:true});
+})();
 function quickDraw(n){
   if(!S.shuffled){buildDeck();S.shuffled=true;}
-  S.drawn=[];
+  stopWheelMotion();
+  S.drawn=[];S.picked={};
   var used={};
   while(S.drawn.length<n){
     var pos=Math.floor(Math.random()*78);
-    if(used[pos])continue;used[pos]=1;
+    if(used[pos])continue;used[pos]=1;S.picked[pos]=true;
     var c=S.deck[pos];
     S.drawn.push({idx:c.idx,rev:c.rev,flipped:false});
   }
+  buildWheel();renderTray();
   whoosh();enterFlip();
 }
 var qBtns=document.querySelectorAll("[data-quick]");
 for(var qi=0;qi<qBtns.length;qi++)(function(b){
   b.addEventListener("click",function(){quickDraw(parseInt(b.getAttribute("data-quick"),10));});})(qBtns[qi]);
-$("fanReshuffle").addEventListener("click",function(){
-  S.shuffled=false;$("shuffleAfter").style.display="none";
+$("wheelReshuffle").addEventListener("click",function(){
+  stopWheelMotion();
+  S.shuffled=false;S.drawn=[];S.picked={};
+  $("shuffleAfter").style.display="none";
   $("shuffleHint").textContent="按住不放，集满一圈就洗好了";goStep(3);});
-$("toFlip").addEventListener("click",function(){enterFlip();});
+$("toFlip").addEventListener("click",function(){stopWheelMotion();enterFlip();});
 
 /* 翻牌 */
 function flipCardEl(d,i,onTap){
   var el=document.createElement("div");
   el.className="arc-flip"+(d.flipped?" flipped":"");
   el.innerHTML='<div class="arc-flip-in"><div class="arc-face back"><div class="arc-back"></div></div>'+
-    '<div class="arc-face front"><img alt="牌面" src="'+IMG[d.idx]+'"'+(d.rev?' class="rev"':"")+'></div></div>';
+    '<div class="arc-face front"><img alt="牌面" decoding="async" src="'+IMG[d.idx]+'"'+(d.rev?' class="rev"':"")+'></div></div>';
   el.addEventListener("click",function(){onTap(el,i);});
   return el;
 }
@@ -1036,7 +1189,7 @@ function saveRecord(){
 }
 $("saveBtn").addEventListener("click",function(){if(saveRecord())resetFree();});
 function resetFree(){
-  S.drawn=[];S.shuffled=false;S.cutDone=false;S.selRead=-1;
+  stopWheelMotion();S.drawn=[];S.picked={};S.shuffled=false;S.cutDone=false;S.selRead=-1;
   $("qInput").value="";$("noteInput").value="";
   $("shuffleAfter").style.display="none";
   $("shuffleHint").textContent="按住不放，集满一圈就洗好了";
@@ -1045,12 +1198,14 @@ function resetFree(){
 $("againBtn").addEventListener("click",resetFree);
 
 /* ---------- 图鉴 ---------- */
+var bookRendered=false;
 function renderBook(suit){
+  bookRendered=true;
   var grid=$("bookGrid");grid.innerHTML="";
   CARDS.forEach(function(c,idx){
     if(suit!=="all"&&c[2]!==suit)return;
     var el=document.createElement("div");el.className="arc-gitem";
-    el.innerHTML='<img alt="'+esc(c[1])+'" src="'+IMG[idx]+'" loading="lazy"><span>'+esc(c[1])+'</span>';
+    el.innerHTML='<img alt="'+esc(c[1])+'" src="'+IMG[idx]+'" loading="lazy" decoding="async"><span>'+esc(c[1])+'</span>';
     el.addEventListener("click",function(){
       mountPanel($("bookPanel"),idx,null,3);chime([987.8]);});
     grid.appendChild(el);
@@ -1112,10 +1267,9 @@ $("recDelete").addEventListener("click",function(){
 
 /* ---------- 启动 ---------- */
 renderDaily();
-renderBook("all");
 goStep(1);
 showView("daily");
-window.Arcana={S:S,goStep:goStep,doShuffle:doShuffle,doCut:doCut,enterFan:enterFan,
+window.Arcana={S:S,goStep:goStep,doShuffle:doShuffle,doCut:doCut,enterWheel:enterWheel,enterFan:enterWheel,wheel:wheel,wheelFrontPos:wheelFrontPos,drawFront:drawFront,rotateWheelToPos:rotateWheelToPos,buildWheel:buildWheel,
   quickDraw:quickDraw,enterFlip:enterFlip,enterRead:enterRead,saveRecord:saveRecord,
   revealDaily:revealDaily,showView:showView,loadRecords:loadRecords,resetFree:resetFree};
 })();
